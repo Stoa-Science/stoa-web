@@ -8,10 +8,12 @@
 	import { page } from '$app/state';
 	import { auth } from '#lib/auth.svelte.ts';
 	import { isStaffRole } from '#lib/moderation.ts';
+	import { SUPPORTED_UI_LOCALES, isUiLocale } from '#lib/i18n.ts';
 	import { pwa } from '#lib/pwa.svelte.ts';
 	import { queryClient } from '#lib/query.ts';
 	import { resolveSourceUrl } from '#lib/source-link.ts';
 	import * as m from '#lib/paraglide/messages.js';
+	import { getLocale, setLocale } from '#lib/paraglide/runtime.js';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 	import './layout.css';
@@ -19,11 +21,27 @@
 	let { children }: LayoutProps = $props();
 
 	const sourceUrl = resolveSourceUrl(PUBLIC_SOURCE_URL);
+	const activeLocale = $derived(getLocale());
 
 	onMount(() => {
 		void auth.start();
 		return pwa.start();
 	});
+
+	$effect(() => {
+		if (typeof document !== 'undefined') {
+			document.documentElement.lang = activeLocale;
+		}
+	});
+
+	function onLocaleChange(event: Event) {
+		const target = event.currentTarget;
+		if (!(target instanceof HTMLSelectElement)) return;
+		const next = target.value;
+		if (isUiLocale(next) && next !== activeLocale) {
+			void setLocale(next);
+		}
+	}
 
 	const path = $derived(page.url.pathname);
 	const signedIn = $derived(auth.session != null);
@@ -105,6 +123,22 @@
 		termsLabel={m.footer_terms()}
 		{signedIn}
 	>
+		{#snippet headerExtra()}
+			<label class="flex items-center">
+				<span class="sr-only">{m.locale_switcher_label()}</span>
+				<select
+					class="select-bordered select select-xs"
+					aria-label={m.locale_switcher_aria()}
+					value={activeLocale}
+					data-testid="locale-switcher"
+					onchange={onLocaleChange}
+				>
+					{#each SUPPORTED_UI_LOCALES as option (option.code)}
+						<option value={option.code}>{option.nativeLabel}</option>
+					{/each}
+				</select>
+			</label>
+		{/snippet}
 		{#snippet footerExtra()}
 			{#if sourceUrl}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
