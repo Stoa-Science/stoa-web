@@ -10,10 +10,12 @@
 	} from '@stoa/types';
 	import { auth } from '#lib/auth.svelte.ts';
 	import { artifactKindLabel, licenseLabel } from '#lib/labels.ts';
+	import { listRevisions } from '#lib/projects.ts';
 	import {
 		artifactBasename,
 		datasetPathForFilename,
 		listPublishedArtifacts,
+		partitionPublishedArtifacts,
 		publishArtifactFile,
 		type PublishArtifactResult,
 		type UploadStage
@@ -44,6 +46,14 @@
 		enabled: auth.configured && projectId.length > 0,
 		queryFn: () => listPublishedArtifacts(projectId, m.artifacts_error())
 	}));
+	const revisionsQuery = createQuery(() => ({
+		queryKey: ['revisions', projectId],
+		enabled: auth.configured && projectId.length > 0,
+		queryFn: () => listRevisions(projectId, m.project_revisions_error())
+	}));
+	const currentArtifacts = $derived(
+		partitionPublishedArtifacts(artifactsQuery.data ?? [], revisionsQuery.data ?? []).current
+	);
 
 	const stageLabel = $derived.by(() => {
 		switch (stage) {
@@ -234,9 +244,9 @@
 		<p class="mt-3 text-sm text-error" role="alert" data-testid="publish-file-error">{error}</p>
 	{/if}
 
-	{#if (artifactsQuery.data?.length ?? 0) > 0}
+	{#if currentArtifacts.length > 0}
 		<ul class="mt-4 divide-y divide-base-300" data-testid="workspace-artifact-list">
-			{#each artifactsQuery.data ?? [] as artifact (artifact.id)}
+			{#each currentArtifacts as artifact (artifact.id)}
 				<li class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
 					<span>{artifactBasename(artifact.path)}</span>
 					<div class="flex flex-wrap items-center gap-2 opacity-80">

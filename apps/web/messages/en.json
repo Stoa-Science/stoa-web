@@ -532,6 +532,7 @@
 	"artifacts_heading": "Published files",
 	"artifacts_empty": "No published files yet.",
 	"artifacts_error": "Published files could not be loaded.",
+	"artifacts_earlier_versions": "Earlier file versions ({count})",
 	"artifact_download": "Download",
 	"artifact_downloading": "Preparing download",
 	"artifact_download_error": "The download link could not be created.",
