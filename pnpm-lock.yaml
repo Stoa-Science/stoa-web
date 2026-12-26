@@ -182,7 +182,6 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@stoa/types': github:Stoa-Science/stoa-shared#v0.1.0&path:/packages/types
   '@tailwindcss/typography>postcss-selector-parser': 6.1.6
   minimatch@<11: 11.0.9
   cross-spawn@>=7.0.0 <7.1.2: 7.1.2
@@ -199,14 +198,14 @@ importers:
   apps/web:
     dependencies:
       '@stoa/fiat':
-        specifier: github:Stoa-Science/stoa-shared#v0.1.0&path:/packages/fiat
-        version: git+https://github.com/Stoa-Science/stoa-shared.git#7476eb496df25c8ce94ad9e02643b86f924fb653&path:/packages/fiat
+        specifier: github:Stoa-Science/stoa-shared#v0.1.1&path:/packages/fiat
+        version: git+https://github.com/Stoa-Science/stoa-shared.git#587fa7e550d7bc26859c60e70494a0532fbc4989&path:/packages/fiat
       '@stoa/types':
-        specifier: github:Stoa-Science/stoa-shared#v0.1.0&path:/packages/types
-        version: git+https://github.com/Stoa-Science/stoa-shared.git#7476eb496df25c8ce94ad9e02643b86f924fb653&path:/packages/types
+        specifier: github:Stoa-Science/stoa-shared#v0.1.1&path:/packages/types
+        version: git+https://github.com/Stoa-Science/stoa-shared.git#587fa7e550d7bc26859c60e70494a0532fbc4989&path:/packages/types
       '@stoa/ui':
-        specifier: github:Stoa-Science/stoa-shared#v0.1.0&path:/packages/ui
-        version: git+https://github.com/Stoa-Science/stoa-shared.git#7476eb496df25c8ce94ad9e02643b86f924fb653&path:/packages/ui(svelte@5.63.0(@typescript-eslint/types@8.77.0))
+        specifier: github:Stoa-Science/stoa-shared#v0.1.1&path:/packages/ui
+        version: git+https://github.com/Stoa-Science/stoa-shared.git#587fa7e550d7bc26859c60e70494a0532fbc4989&path:/packages/ui(svelte@5.63.0(@typescript-eslint/types@8.77.0))
       '@supabase/supabase-js':
         specifier: ^2.119.0
         version: 2.121.0
@@ -1132,16 +1131,16 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
-  '@stoa/fiat@git+https://github.com/Stoa-Science/stoa-shared.git#7476eb496df25c8ce94ad9e02643b86f924fb653&path:/packages/fiat':
-    resolution: {commit: 7476eb496df25c8ce94ad9e02643b86f924fb653, path: /packages/fiat, repo: https://github.com/Stoa-Science/stoa-shared.git, type: git}
+  '@stoa/fiat@git+https://github.com/Stoa-Science/stoa-shared.git#587fa7e550d7bc26859c60e70494a0532fbc4989&path:/packages/fiat':
+    resolution: {commit: 587fa7e550d7bc26859c60e70494a0532fbc4989, path: /packages/fiat, repo: https://github.com/Stoa-Science/stoa-shared.git, type: git}
     version: 0.1.0
 
-  '@stoa/types@git+https://github.com/Stoa-Science/stoa-shared.git#7476eb496df25c8ce94ad9e02643b86f924fb653&path:/packages/types':
-    resolution: {commit: 7476eb496df25c8ce94ad9e02643b86f924fb653, path: /packages/types, repo: https://github.com/Stoa-Science/stoa-shared.git, type: git}
+  '@stoa/types@git+https://github.com/Stoa-Science/stoa-shared.git#587fa7e550d7bc26859c60e70494a0532fbc4989&path:/packages/types':
+    resolution: {commit: 587fa7e550d7bc26859c60e70494a0532fbc4989, path: /packages/types, repo: https://github.com/Stoa-Science/stoa-shared.git, type: git}
     version: 0.1.0
 
-  '@stoa/ui@git+https://github.com/Stoa-Science/stoa-shared.git#7476eb496df25c8ce94ad9e02643b86f924fb653&path:/packages/ui':
-    resolution: {commit: 7476eb496df25c8ce94ad9e02643b86f924fb653, path: /packages/ui, repo: https://github.com/Stoa-Science/stoa-shared.git, type: git}
+  '@stoa/ui@git+https://github.com/Stoa-Science/stoa-shared.git#587fa7e550d7bc26859c60e70494a0532fbc4989&path:/packages/ui':
+    resolution: {commit: 587fa7e550d7bc26859c60e70494a0532fbc4989, path: /packages/ui, repo: https://github.com/Stoa-Science/stoa-shared.git, type: git}
     version: 0.1.0
     peerDependencies:
       svelte: ^5.0.0
@@ -3010,13 +3009,12 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@stoa/fiat@git+https://github.com/Stoa-Science/stoa-shared.git#7476eb496df25c8ce94ad9e02643b86f924fb653&path:/packages/fiat': {}
+  '@stoa/fiat@git+https://github.com/Stoa-Science/stoa-shared.git#587fa7e550d7bc26859c60e70494a0532fbc4989&path:/packages/fiat': {}
 
-  '@stoa/types@git+https://github.com/Stoa-Science/stoa-shared.git#7476eb496df25c8ce94ad9e02643b86f924fb653&path:/packages/types': {}
+  '@stoa/types@git+https://github.com/Stoa-Science/stoa-shared.git#587fa7e550d7bc26859c60e70494a0532fbc4989&path:/packages/types': {}
 
-  '@stoa/ui@git+https://github.com/Stoa-Science/stoa-shared.git#7476eb496df25c8ce94ad9e02643b86f924fb653&path:/packages/ui(svelte@5.63.0(@typescript-eslint/types@8.77.0))':
+  '@stoa/ui@git+https://github.com/Stoa-Science/stoa-shared.git#587fa7e550d7bc26859c60e70494a0532fbc4989&path:/packages/ui(svelte@5.63.0(@typescript-eslint/types@8.77.0))':
     dependencies:
-      '@stoa/types': git+https://github.com/Stoa-Science/stoa-shared.git#7476eb496df25c8ce94ad9e02643b86f924fb653&path:/packages/types
       svelte: 5.63.0(@typescript-eslint/types@8.77.0)
 
   '@supabase/auth-js@2.121.0':

@@ -6,9 +6,6 @@ License: GNU AGPLv3 or later. See `LICENSE`.
 
 The shared packages `@stoa/types`, `@stoa/ui`, and `@stoa/fiat` come from Stoa-Science/stoa-shared as git dependencies pinned to a tag.
 
-
-`@stoa/ui` depends on `@stoa/types` with `workspace:*`, which only resolves inside stoa-shared. So `pnpm-workspace.yaml` here overrides `@stoa/types` to the same git tag and sets `blockExoticSubdeps: false`, because pnpm otherwise rejects a git dependency that arrives as a subdependency. The override points only at Stoa-Science/stoa-shared, pinned to `v0.1.0`.
-
 ## First run
 
 ```sh
