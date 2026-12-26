@@ -26,7 +26,7 @@ pnpm test:e2e
 pnpm --filter @stoa/web build
 ```
 
-`pnpm test:e2e` needs the local Supabase stack. The static build writes `apps/web/build/index.html` and removes `404.html` so the SPA fallback works.
+`pnpm test:e2e` needs the local Supabase stack. The OSF webhook test reads `OSF_WEBHOOK_SECRET` and `HEARTBEAT_SIGNING_SECRET` from the environment first, then from the file named by `STOA_FUNCTIONS_ENV_FILE`, or from `../stoa-supabase/supabase/functions/.env` in a sibling stoa-supabase checkout. The static build writes `apps/web/build/index.html` and removes `404.html` so the SPA fallback works.
 
 ## Security
 

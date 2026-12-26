@@ -1,6 +1,7 @@
 // apps/web/e2e/support.ts
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
@@ -94,20 +95,36 @@ export function serviceRoleEnv(): { apiUrl: string; serviceRole: string } {
 	return { apiUrl, serviceRole };
 }
 
+// apps/web/e2e is three levels below the stoa-web repository root.
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+
+/**
+ * Reads a local Edge Function secret for e2e tests. Environment variables win.
+ * Otherwise the value comes from the file named by STOA_FUNCTIONS_ENV_FILE, or
+ * from the sibling stoa-supabase checkout at ../stoa-supabase/supabase/functions/.env.
+ * A missing file quietly yields an empty string. Values are never logged.
+ */
 export function functionSecret(name: string): string {
 	if (process.env[name]) return process.env[name] ?? '';
-	try {
-		const text = readFileSync(new URL('../../../supabase/functions/.env', import.meta.url), 'utf8');
-		const line = text.split('\n').find((item) => item.startsWith(`${name}=`));
-		return (
-			line
-				?.slice(name.length + 1)
+	const override = process.env.STOA_FUNCTIONS_ENV_FILE;
+	const candidates = override
+		? [resolve(repoRoot, override)]
+		: [resolve(repoRoot, '../stoa-supabase/supabase/functions/.env')];
+	for (const file of candidates) {
+		try {
+			if (!existsSync(file)) continue;
+			const text = readFileSync(file, 'utf8');
+			const line = text.split('\n').find((item) => item.startsWith(name + '='));
+			if (line === undefined) continue;
+			return line
+				.slice(name.length + 1)
 				.trim()
-				.replace(/^"|"$/g, '') ?? ''
-		);
-	} catch {
-		return '';
+				.replace(/^"|"$/g, '');
+		} catch {
+			// Unreadable file: fall through to the quiet empty result.
+		}
 	}
+	return '';
 }
 
 /** Pick the first real field and one of its subfields. Values are ids, not labels. */
