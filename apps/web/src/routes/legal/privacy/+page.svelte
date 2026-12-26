@@ -24,8 +24,10 @@
 		<a
 			href="https://supabase.com/legal/customer-resources/data-processing-addendum"
 			target="_blank"
-			rel="noreferrer">data processing addendum</a
-		>.
+			rel="noreferrer"
+		>
+			data processing addendum
+		</a>.
 	</p>
 
 	<h2 id="data">What we store</h2>
@@ -40,9 +42,9 @@
 		ORCID is the researcher sign-in. We store the ORCID iD and the name ORCID releases. ORCID keeps
 		a record until you deactivate it, and after deactivation it keeps the ORCID iD plus a hash of
 		your email so the identifier is not reused. See the
-		<a href="https://info.orcid.org/privacy-policy/" target="_blank" rel="noreferrer"
-			>ORCID privacy policy</a
-		>.
+		<a href="https://info.orcid.org/privacy-policy/" target="_blank" rel="noreferrer">
+			ORCID privacy policy
+		</a>.
 	</p>
 	<p>
 		GitHub, Google, and Microsoft are optional for donors and reviewers. We store the name and email
@@ -51,14 +53,16 @@
 		<a
 			href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
 			target="_blank"
-			rel="noreferrer">GitHub privacy statement</a
-		>. Google handles its own sign-in under the
-		<a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer"
-			>Google privacy policy</a
-		>. Microsoft handles its own sign-in under the
-		<a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noreferrer"
-			>Microsoft privacy statement</a
-		>.
+			rel="noreferrer"
+		>
+			GitHub privacy statement
+		</a>. Google handles its own sign-in under the
+		<a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
+			Google privacy policy
+		</a>. Microsoft handles its own sign-in under the
+		<a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noreferrer">
+			Microsoft privacy statement
+		</a>.
 	</p>
 
 	<h2 id="retention">How long we keep it</h2>

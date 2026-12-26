@@ -131,9 +131,9 @@
 										{invite.project.title}
 									</a>
 									<div class="mt-1 flex flex-wrap items-center gap-2 text-sm">
-										<span class="badge badge-outline badge-sm"
-											>{contributorRoleLabel(invite.role)}</span
-										>
+										<span class="badge badge-outline badge-sm">
+											{contributorRoleLabel(invite.role)}
+										</span>
 										{#if invite.project.owner_name}
 											<span class="opacity-75">
 												{m.project_owner_heading()}
@@ -174,9 +174,9 @@
 
 		<div class="mt-10 flex items-center justify-between gap-3">
 			<h2 class="font-display text-2xl">{m.nav_explore()}</h2>
-			<a class="btn btn-primary" href={resolve('/projects/new')} data-testid="dashboard-new"
-				>{m.dashboard_new()}</a
-			>
+			<a class="btn btn-primary" href={resolve('/projects/new')} data-testid="dashboard-new">
+				{m.dashboard_new()}
+			</a>
 		</div>
 
 		{#if query.isPending}
@@ -187,9 +187,9 @@
 			<ul class="mt-4 divide-y" data-testid="dashboard-list">
 				{#each query.data ?? [] as project (project.id)}
 					<li class="flex items-center justify-between gap-3 py-3">
-						<a class="font-display text-xl" href={resolve('/p/[id]', { id: project.id })}
-							>{project.title}</a
-						>
+						<a class="font-display text-xl" href={resolve('/p/[id]', { id: project.id })}>
+							{project.title}
+						</a>
 						<StatusBadge status={project.status} label={statusLabel(project.status)} />
 					</li>
 				{/each}
@@ -206,11 +206,15 @@
 							data-testid="dashboard-coauthored-item"
 						>
 							<div class="flex flex-wrap items-center gap-2">
-								<a class="font-display text-xl" href={resolve('/p/[id]', { id: credit.project.id })}
-									>{credit.project.title}</a
+								<a
+									class="font-display text-xl"
+									href={resolve('/p/[id]', { id: credit.project.id })}
 								>
-								<span class="badge badge-outline badge-sm">{contributorRoleLabel(credit.role)}</span
-								>
+									{credit.project.title}
+								</a>
+								<span class="badge badge-outline badge-sm">
+									{contributorRoleLabel(credit.role)}
+								</span>
 							</div>
 							<StatusBadge
 								status={credit.project.status}

@@ -128,9 +128,9 @@
 									{artifactBasename(artifact.path)}
 								</p>
 								<div class="flex flex-wrap items-center gap-2 text-sm opacity-80">
-									<span class="badge badge-outline badge-sm"
-										>{artifactKindLabel(artifact.kind)}</span
-									>
+									<span class="badge badge-outline badge-sm">
+										{artifactKindLabel(artifact.kind)}
+									</span>
 									{#if revisionLabelByHash[artifact.commit_hash]}
 										<span class="badge badge-ghost badge-sm" data-testid="artifact-revision">
 											{revisionLabelByHash[artifact.commit_hash]}
@@ -138,9 +138,9 @@
 									{/if}
 									<span>{formatDatasetSize(artifact.size_bytes)}</span>
 									<span class="badge badge-ghost badge-sm">{licenseLabel(artifact.license)}</span>
-									<span class="badge badge-ghost badge-sm"
-										>{languageLabel(artifact.language_code)}</span
-									>
+									<span class="badge badge-ghost badge-sm">
+										{languageLabel(artifact.language_code)}
+									</span>
 									<span>{formatMediumDate(artifact.created_at)}</span>
 								</div>
 							</div>

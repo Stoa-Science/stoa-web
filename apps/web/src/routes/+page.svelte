@@ -12,12 +12,12 @@
 	<p class="mt-8 max-w-xl text-lg leading-relaxed">{m.hero_title()}</p>
 	<p class="mt-4 max-w-xl leading-relaxed text-secondary">{m.hero_body()}</p>
 	<div class="mt-8 flex flex-wrap gap-3">
-		<a class="btn btn-primary" href={resolve('/explore')} data-testid="home-explore"
-			>{m.cta_explore()}</a
-		>
-		<a class="btn btn-outline" href={resolve('/sign-in')} data-testid="home-sign-in"
-			>{m.cta_sign_in()}</a
-		>
+		<a class="btn btn-primary" href={resolve('/explore')} data-testid="home-explore">
+			{m.cta_explore()}
+		</a>
+		<a class="btn btn-outline" href={resolve('/sign-in')} data-testid="home-sign-in">
+			{m.cta_sign_in()}
+		</a>
 	</div>
 </section>
 

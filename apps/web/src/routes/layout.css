@@ -1,6 +1,6 @@
 /* apps/web/src/routes/layout.css */
 @import 'tailwindcss';
-@source '../../../../packages/ui/src';
+@source '../../node_modules/@stoa/ui/src';
 @plugin '@tailwindcss/typography';
 @plugin 'daisyui';
-@import '../../../../packages/ui/src/theme.css';
+@import '@stoa/ui/theme.css';

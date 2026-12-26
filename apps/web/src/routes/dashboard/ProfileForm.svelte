@@ -56,9 +56,9 @@
 		<textarea class="textarea-bordered textarea" bind:value={bio} data-testid="profile-bio"
 		></textarea>
 	</label>
-	<button class="btn w-fit btn-primary" type="submit" data-testid="profile-save"
-		>{m.profile_save()}</button
-	>
+	<button class="btn w-fit btn-primary" type="submit" data-testid="profile-save">
+		{m.profile_save()}
+	</button>
 	{#if notice}<p role="status">{notice}</p>{/if}
 	{#if error}<p class="text-error" role="alert">{error}</p>{/if}
 </form>

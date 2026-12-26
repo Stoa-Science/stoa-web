@@ -180,9 +180,9 @@
 			data-testid="workspace-abstract"></textarea>
 	</label>
 	<div class="flex flex-wrap gap-3">
-		<button class="btn btn-outline" type="submit" data-testid="workspace-save"
-			>{m.action_save_draft()}</button
-		>
+		<button class="btn btn-outline" type="submit" data-testid="workspace-save">
+			{m.action_save_draft()}
+		</button>
 		<button
 			class="btn btn-primary"
 			type="button"

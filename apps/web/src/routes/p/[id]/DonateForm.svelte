@@ -168,9 +168,9 @@
 					{m.donate_submit()}
 				</button>
 			{:else}
-				<a class="btn btn-primary" href={resolve('/sign-in')} data-testid="donate-sign-in"
-					>{m.donate_sign_in()}</a
-				>
+				<a class="btn btn-primary" href={resolve('/sign-in')} data-testid="donate-sign-in">
+					{m.donate_sign_in()}
+				</a>
 			{/if}
 		</form>
 		{#if notice}<p class="mt-3" role="status" data-testid="donate-notice">{notice}</p>{/if}
