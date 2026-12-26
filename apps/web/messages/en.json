@@ -9,6 +9,7 @@
 	"nav_dashboard": "Dashboard",
 	"footer_privacy": "Privacy",
 	"footer_terms": "Terms",
+	"footer_source": "Source code (AGPLv3)",
 	"config_missing": "This preview needs a Supabase URL and anon key in the environment. Add them, then reload.",
 	"loading": "Loading",
 	"eyebrow": "Science belongs in the public square.",
@@ -762,5 +763,11 @@
 	"diff_load_error": "Could not load file contents for comparison. Try again.",
 	"diff_compare_action": "Compare with previous",
 	"diff_hunk_label": "Original line {oldStart}, updated line {newStart}",
-	"diff_stats": "+{added} / -{removed} lines"
+	"diff_stats": "+{added} / -{removed} lines",
+	"error_not_found_title": "Page not found",
+	"error_not_found_body": "The page you requested does not exist on this porch or may have moved.",
+	"error_generic_title": "Something went wrong",
+	"error_generic_body": "This page could not be displayed right now. Try returning to the porch.",
+	"error_back_home": "Back to home",
+	"error_browse_porch": "Explore the porch"
 }

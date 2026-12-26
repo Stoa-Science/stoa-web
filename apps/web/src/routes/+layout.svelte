@@ -3,18 +3,22 @@
 	import { onMount } from 'svelte';
 	import { Shell } from '@stoa/ui';
 	import { QueryClientProvider } from '@tanstack/svelte-query';
+	import { PUBLIC_SOURCE_URL } from '$app/env/public';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { auth } from '#lib/auth.svelte.ts';
 	import { isStaffRole } from '#lib/moderation.ts';
 	import { pwa } from '#lib/pwa.svelte.ts';
 	import { queryClient } from '#lib/query.ts';
+	import { resolveSourceUrl } from '#lib/source-link.ts';
 	import * as m from '#lib/paraglide/messages.js';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 	import './layout.css';
 
 	let { children }: LayoutProps = $props();
+
+	const sourceUrl = resolveSourceUrl(PUBLIC_SOURCE_URL);
 
 	onMount(() => {
 		void auth.start();
@@ -102,6 +106,12 @@
 		{signedIn}
 	>
 		{#snippet footerExtra()}
+			{#if sourceUrl}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<a href={sourceUrl} target="_blank" rel="noopener noreferrer" data-testid="footer-source">
+					{m.footer_source()}
+				</a>
+			{/if}
 			{#if pwa.canInstall}
 				<button
 					type="button"
