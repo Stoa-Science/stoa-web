@@ -13,7 +13,7 @@ We will acknowledge the report and work on a fix before any public disclosure.
 ## What to include
 
 - The version or commit you tested.
-- Whether the issue is in the web app, the desktop app, the database policies, an edge function, or the escrow contract.
+- Whether the issue is in the web SPA, PWA service worker, client-side auth or publishing flows, or static deployment headers.
 - The impact: data exposure, a broken access check, or a fund movement on a test network.
 
 ## Out of scope
@@ -21,6 +21,7 @@ We will acknowledge the report and work on a fix before any public disclosure.
 - Mainnet deployment. Stoa refuses mainnet chain ids and live Stripe keys. Do not send a mainnet key.
 - Missing rate limits or scanners against a local Supabase stack you started yourself.
 - Findings that require a stolen service role key. Treat that key as compromised and rotate it.
+- Issues solely in the desktop app, shared packages, database policies or Edge Functions, or smart contracts. Report those on their respective repositories.
 
 ## Dependency exceptions
 

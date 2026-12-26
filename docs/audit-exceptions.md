@@ -15,7 +15,7 @@ The package is only a dev and build-time dependency, reached through Vite, `svel
 
 `pnpm-workspace.yaml` lists this GHSA and no other under `audit.ignore`. That is the pnpm 12.4 name for the older `auditConfig.ignoreGhsas` list. pnpm still reads the old name, and the `audit` section wins if both are set. Do not add a second ignore entry.
 
-The audit job in `.github/workflows/ci.yml` compares the UTC date with 2027-01-24. On 2027-01-25 or later the job fails even while the ignore is still present, so the exception cannot stay silent. `cargo audit` is unchanged and still runs when the date check and `pnpm audit` pass.
+The audit job in `.github/workflows/ci.yml` compares the UTC date with 2027-01-24. On 2027-01-25 or later the job fails even while the ignore is still present, so the exception cannot stay silent.
 
 ### Removal
 

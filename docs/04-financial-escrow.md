@@ -1,6 +1,6 @@
 # Programmable Escrow & Fiat Facade Plumbing
 
-## 1. Base L2 USDC Smart Contract (`contracts/StoaProjectEscrow.sol`)
+## 1. Base L2 USDC Smart Contract (`stoa-contracts/contracts/StoaProjectEscrow.sol`)
 - **Settlement Asset:** Native **USDC on Base** (no custom ERC-20/B20 tokens, eliminating price volatility and 501(c)(3) tax/securities risk).
 - **Atomic Deposit Split:**
   - `90%` -> Project Milestone Escrow Balance
