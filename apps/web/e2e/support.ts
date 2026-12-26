@@ -79,9 +79,20 @@ export function projectIdFromUrl(page: Page): string {
 	return new URL(page.url()).pathname.split('/').filter(Boolean).at(-1) ?? '';
 }
 
+// apps/web/e2e is three levels below the stoa-web repository root.
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+
+function supabaseCheckoutDir(): string {
+	return resolve(repoRoot, process.env.STOA_SUPABASE_DIR?.trim() || '../stoa-supabase');
+}
+
 export function serviceRoleEnv(): { apiUrl: string; serviceRole: string } {
+	const envApiUrl =
+		process.env.SUPABASE_API_URL?.trim() || process.env.PUBLIC_SUPABASE_URL?.trim() || '';
+	const envServiceRole = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || '';
+	if (envApiUrl && envServiceRole) return { apiUrl: envApiUrl, serviceRole: envServiceRole };
 	const output = execSync('pnpm exec supabase status -o env', {
-		cwd: fileURLToPath(new URL('../../..', import.meta.url)),
+		cwd: supabaseCheckoutDir(),
 		encoding: 'utf8'
 	});
 	const values = new Map<string, string>();
@@ -95,13 +106,10 @@ export function serviceRoleEnv(): { apiUrl: string; serviceRole: string } {
 	return { apiUrl, serviceRole };
 }
 
-// apps/web/e2e is three levels below the stoa-web repository root.
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-
 /**
  * Reads a local Edge Function secret for e2e tests. Environment variables win.
  * Otherwise the value comes from the file named by STOA_FUNCTIONS_ENV_FILE, or
- * from the sibling stoa-supabase checkout at ../stoa-supabase/supabase/functions/.env.
+ * from the sibling stoa-supabase checkout (STOA_SUPABASE_DIR, default ../stoa-supabase).
  * A missing file quietly yields an empty string. Values are never logged.
  */
 export function functionSecret(name: string): string {
@@ -109,7 +117,7 @@ export function functionSecret(name: string): string {
 	const override = process.env.STOA_FUNCTIONS_ENV_FILE;
 	const candidates = override
 		? [resolve(repoRoot, override)]
-		: [resolve(repoRoot, '../stoa-supabase/supabase/functions/.env')];
+		: [resolve(supabaseCheckoutDir(), 'supabase/functions/.env')];
 	for (const file of candidates) {
 		try {
 			if (!existsSync(file)) continue;
