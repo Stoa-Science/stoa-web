@@ -1,4 +1,4 @@
-# Defaults for this repository. Each app, crate, and package also carries its own .gitignore.
+# Defaults for this repository. apps/web also carries its own .gitignore.
 
 # Dependencies
 node_modules/
@@ -21,11 +21,6 @@ build/
 coverage/
 .nyc_output/
 
-# Rust
-target/
-**/*.rs.bk
-.cargo/hakari.toml.bak
-
 # Secrets and local env (templates stay tracked)
 .env
 .env.*
@@ -39,9 +34,6 @@ target/
 *.keystore
 secrets/
 credentials.json
-supabase/.env.local
-supabase/.temp/
-supabase/.branches/
 
 # Tests
 playwright-report/
@@ -49,12 +41,6 @@ test-results/
 blob-report/
 playwright/.cache/
 report.json
-
-# Foundry
-contracts/out/
-contracts/cache/
-contracts/broadcast/
-contracts/lib/
 
 # Editors and OS
 .idea/

@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 env:
   DO_NOT_TRACK: '1'
   TURBO_TELEMETRY_DISABLED: '1'
@@ -24,7 +28,28 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - name: Configure git auth for private stoa-shared
+        env:
+          STOA_SHARED_READ_TOKEN: ${{ secrets.STOA_SHARED_READ_TOKEN }}
+        run: |
+          if [ -z "$STOA_SHARED_READ_TOKEN" ]; then
+            echo "::error title=Missing STOA_SHARED_READ_TOKEN::Set the repository secret STOA_SHARED_READ_TOKEN (fine-grained token with Contents: read on Stoa-Science/stoa-shared) so pnpm can fetch the private stoa-shared git dependency."
+            exit 1
+          fi
+          BASE="https://x-access-token:${STOA_SHARED_READ_TOKEN}@github.com/Stoa-Science/stoa-shared"
+          git config --global --add "url.${BASE}.insteadOf" "https://github.com/Stoa-Science/stoa-shared"
+          git config --global --add "url.${BASE}.insteadOf" "ssh://git@github.com/Stoa-Science/stoa-shared"
+          git config --global --add "url.${BASE}.insteadOf" "git@github.com:Stoa-Science/stoa-shared"
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Clean up private stoa-shared git auth
+        if: always()
+        env:
+          STOA_SHARED_READ_TOKEN: ${{ secrets.STOA_SHARED_READ_TOKEN }}
+        run: |
+          if [ -n "$STOA_SHARED_READ_TOKEN" ]; then
+            git config --global --remove-section "url.https://x-access-token:${STOA_SHARED_READ_TOKEN}@github.com/Stoa-Science/stoa-shared" 2>/dev/null || true
+          fi
       - run: pnpm --filter @stoa/web check
       - run: pnpm --filter @stoa/web lint
       - run: pnpm --filter @stoa/web exec vitest run
@@ -40,7 +65,28 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - name: Configure git auth for private stoa-shared
+        env:
+          STOA_SHARED_READ_TOKEN: ${{ secrets.STOA_SHARED_READ_TOKEN }}
+        run: |
+          if [ -z "$STOA_SHARED_READ_TOKEN" ]; then
+            echo "::error title=Missing STOA_SHARED_READ_TOKEN::Set the repository secret STOA_SHARED_READ_TOKEN (fine-grained token with Contents: read on Stoa-Science/stoa-shared) so pnpm can fetch the private stoa-shared git dependency."
+            exit 1
+          fi
+          BASE="https://x-access-token:${STOA_SHARED_READ_TOKEN}@github.com/Stoa-Science/stoa-shared"
+          git config --global --add "url.${BASE}.insteadOf" "https://github.com/Stoa-Science/stoa-shared"
+          git config --global --add "url.${BASE}.insteadOf" "ssh://git@github.com/Stoa-Science/stoa-shared"
+          git config --global --add "url.${BASE}.insteadOf" "git@github.com:Stoa-Science/stoa-shared"
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Clean up private stoa-shared git auth
+        if: always()
+        env:
+          STOA_SHARED_READ_TOKEN: ${{ secrets.STOA_SHARED_READ_TOKEN }}
+        run: |
+          if [ -n "$STOA_SHARED_READ_TOKEN" ]; then
+            git config --global --remove-section "url.https://x-access-token:${STOA_SHARED_READ_TOKEN}@github.com/Stoa-Science/stoa-shared" 2>/dev/null || true
+          fi
       - name: pnpm audit exception is still in date
         run: |
           expiry=2027-01-24

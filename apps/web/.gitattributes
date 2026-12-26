@@ -1,4 +1,3 @@
-# Self-contained so this directory can become its own repository.
 # Normalize line endings; LF everywhere
 * text=auto eol=lf
 
