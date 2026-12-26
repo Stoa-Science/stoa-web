@@ -24,5 +24,12 @@ export const variables = defineEnvVars({
 		description:
 			'Optional public source repository URL shown in the footer for GNU AGPLv3 Section 13 compliance. Leave empty while repositories are private.',
 		schema: (value) => value?.trim() ?? ''
+	},
+	PUBLIC_TURNSTILE_SITE_KEY: {
+		public: true,
+		static: true,
+		description:
+			'Optional Cloudflare Turnstile site key for the captcha on email sign-in and account creation. Leave empty to disable the captcha widget.',
+		schema: (value) => value?.trim() ?? ''
 	}
 });
