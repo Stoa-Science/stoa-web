@@ -206,7 +206,7 @@
 				</select>
 			</label>
 
-			<label class="btn btn-outline btn-sm" class:btn-disabled={busy}>
+			<label class={['btn btn-outline btn-sm', { 'btn-disabled': busy }]}>
 				{m.workspace_publish_dataset_upload()}
 				<input
 					class="sr-only"

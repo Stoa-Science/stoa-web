@@ -29,7 +29,7 @@
 		</h2>
 		<ul class="mt-2 flex flex-wrap gap-2">
 			{#each accepted as item (item.id)}
-				{@const orcid = normalizeOrcidId(item.user?.orcid_id)}
+				{const orcid = $derived(normalizeOrcidId(item.user?.orcid_id))}
 				<li
 					class="flex flex-wrap items-center gap-2 rounded-box border border-base-300 bg-base-100 px-3 py-2 text-sm"
 					data-testid="project-contributor-item"

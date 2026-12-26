@@ -181,7 +181,7 @@
 			{:else}
 				<ul class="mt-4 space-y-4">
 					{#each openReports as report (report.id)}
-						{@const kind = currentAction(report)}
+						{const kind = $derived(currentAction(report))}
 						<li
 							class="rounded-box border border-base-300 p-4"
 							data-testid="moderation-report-card"

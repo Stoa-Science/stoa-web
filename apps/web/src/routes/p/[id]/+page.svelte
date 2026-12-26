@@ -150,7 +150,7 @@
 	{:else if projectQuery.isError || !projectQuery.data}
 		<p class="text-error" role="alert" data-testid="project-missing">{m.project_missing()}</p>
 	{:else}
-		{@const project = projectQuery.data}
+		{const project = $derived(projectQuery.data)}
 		<div class="flex flex-wrap items-start justify-between gap-3">
 			<p class="text-sm font-semibold tracking-wide text-secondary uppercase">
 				{#if fieldSlug}

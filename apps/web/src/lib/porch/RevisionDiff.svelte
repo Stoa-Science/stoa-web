@@ -381,8 +381,8 @@
 
 				<ul class="mt-4 space-y-3" data-testid="diff-file-list">
 					{#each manifestDiff.entries as entry (entry.path)}
-						{@const fileState = openDiffs[entry.path]}
-						{@const ineligibleNote = noteForIneligible(entry)}
+						{const fileState = $derived(openDiffs[entry.path])}
+						{const ineligibleNote = $derived(noteForIneligible(entry))}
 						<li
 							class="rounded-box border border-base-300 bg-base-100 p-4"
 							data-testid="diff-file-item"

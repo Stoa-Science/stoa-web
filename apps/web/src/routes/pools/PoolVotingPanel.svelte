@@ -164,8 +164,8 @@
 		<form class="mt-4 flex flex-col gap-4" onsubmit={(event) => void submitVote(event)}>
 			<ul class="divide-y rounded-box border border-base-300" data-testid="pool-standings-list">
 				{#each standingsQuery.data ?? [] as standing (standing.project_id)}
-					{@const isCurrentVote = myVoteQuery.data?.project_id === standing.project_id}
-					{@const isSelected = selectedProjectId === standing.project_id}
+					{const isCurrentVote = $derived(myVoteQuery.data?.project_id === standing.project_id)}
+					{const isSelected = $derived(selectedProjectId === standing.project_id)}
 					<li
 						class="flex flex-wrap items-center justify-between gap-3 p-4"
 						data-testid="pool-standing-row"

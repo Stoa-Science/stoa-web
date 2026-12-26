@@ -94,7 +94,7 @@
 	{:else}
 		<ul class="mt-3 space-y-4" data-testid="review-list">
 			{#each groupedThreads.roots as thread (thread.id)}
-				{@const threadReplies = groupedThreads.repliesByParent[thread.id] ?? []}
+				{const threadReplies = $derived(groupedThreads.repliesByParent[thread.id] ?? [])}
 				<li class="rounded-box border border-base-300 p-4" data-testid="review-item">
 					<p class="text-sm font-semibold text-secondary">{categoryLabel(thread.category)}</p>
 					<p class="text-sm">
