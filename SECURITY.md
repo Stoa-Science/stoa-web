@@ -24,7 +24,7 @@ We will acknowledge the report and work on a fix before any public disclosure.
 
 ## Dependency exceptions
 
-`pnpm audit` ignores one advisory, `GHSA-fc5q-39xc-vjpf` (`picomatch` 4.0.7), through 2026-12-17. It is a dev and build-time package only. The reason, the review date, and how to remove the ignore are in `docs/audit-exceptions.md`. The CI audit job fails after that date if the ignore is still present.
+`pnpm audit` ignores one advisory, `GHSA-fc5q-39xc-vjpf` (`picomatch` 4.0.7), through 2027-01-24. It is a dev and build-time package only. The reason, the review date, and how to remove the ignore are in `docs/audit-exceptions.md`. The CI audit job fails after that date if the ignore is still present.
 
 ## Supported versions
 
