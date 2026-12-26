@@ -4,9 +4,11 @@
 	import { Shell } from '@stoa/ui';
 	import { QueryClientProvider } from '@tanstack/svelte-query';
 	import { PUBLIC_SOURCE_URL } from '$app/env/public';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { auth } from '#lib/auth.svelte.ts';
+	import { isProtectedRoute, sessionRequiresMfa } from '#lib/mfa.ts';
 	import { isStaffRole } from '#lib/moderation.ts';
 	import { SUPPORTED_UI_LOCALES, isUiLocale } from '#lib/i18n.ts';
 	import { pwa } from '#lib/pwa.svelte.ts';
@@ -22,6 +24,7 @@
 
 	const sourceUrl = resolveSourceUrl(PUBLIC_SOURCE_URL);
 	const activeLocale = $derived(getLocale());
+	const mfaPending = $derived(auth.ready && sessionRequiresMfa(auth.session));
 
 	onMount(() => {
 		void auth.start();
@@ -31,6 +34,12 @@
 	$effect(() => {
 		if (typeof document !== 'undefined') {
 			document.documentElement.lang = activeLocale;
+		}
+	});
+
+	$effect(() => {
+		if (mfaPending && isProtectedRoute(page.url.pathname)) {
+			void goto(resolve('/auth/mfa'));
 		}
 	});
 
@@ -184,6 +193,16 @@
 			<p class="mb-6 alert alert-warning" role="status" data-testid="config-missing">
 				{m.config_missing()}
 			</p>
+		{/if}
+		{#if mfaPending && page.url.pathname !== '/auth/mfa'}
+			<div
+				class="mb-6 alert flex flex-wrap items-center justify-between gap-3 alert-warning"
+				role="status"
+				data-testid="mfa-required-banner"
+			>
+				<span>{m.mfa_banner_text()}</span>
+				<a class="btn btn-primary btn-sm" href={resolve('/auth/mfa')}>{m.mfa_banner_cta()}</a>
+			</div>
 		{/if}
 		{@render children()}
 	</Shell>

@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { auth } from '#lib/auth.svelte.ts';
+	import { sessionRequiresMfa } from '#lib/mfa.ts';
 	import * as m from '#lib/paraglide/messages.js';
 
 	let error = $state('');
@@ -16,7 +17,7 @@
 	async function finish() {
 		try {
 			await auth.completeCallback(page.url);
-			await goto(resolve('/dashboard'));
+			await goto(sessionRequiresMfa(auth.session) ? resolve('/auth/mfa') : resolve('/dashboard'));
 		} catch (caught) {
 			console.error(caught);
 			error = m.sign_in_error();
