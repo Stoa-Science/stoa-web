@@ -17,5 +17,12 @@ export const variables = defineEnvVars({
 		static: true,
 		description: 'Supabase anon key. Public by design, and still supplied from the environment.',
 		schema: (value) => value ?? ''
+	},
+	PUBLIC_SOURCE_URL: {
+		public: true,
+		static: true,
+		description:
+			'Optional public source repository URL shown in the footer for GNU AGPLv3 Section 13 compliance. Leave empty while repositories are private.',
+		schema: (value) => value?.trim() ?? ''
 	}
 });

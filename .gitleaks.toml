@@ -8,14 +8,14 @@ title = "Stoa"
 useDefault = true
 
 [allowlist]
-description = "IndexedDB cache name, an empty signing-secret placeholder, and build output."
+description = "IndexedDB cache name and generated local build or compile caches."
 regexTarget = "secret"
 regexes = [
   '''stoa\.explore\.v[0-9]+''',
-  '''HEARTBEAT_SIGNING_SECRET=''',
 ]
 paths = [
-  '''(^|/)target/''',
   '''(^|/)node_modules/''',
   '''(^|/)\.svelte-kit/''',
+  '''(^|/)project\.inlang/cache/''',
+  '''(^|/)apps/web/build/''',
 ]
