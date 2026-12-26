@@ -75,9 +75,14 @@
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<h1 class="font-display text-4xl">{m.dashboard_title()}</h1>
 		{#if auth.session}
-			<button class="btn btn-ghost" type="button" data-testid="sign-out" onclick={signOut}>
-				{m.dashboard_sign_out()}
-			</button>
+			<div class="flex flex-wrap items-center gap-2">
+				<a class="btn btn-outline btn-sm" href={resolve('/auth/mfa')} data-testid="manage-mfa">
+					{m.dashboard_manage_mfa()}
+				</a>
+				<button class="btn btn-ghost" type="button" data-testid="sign-out" onclick={signOut}>
+					{m.dashboard_sign_out()}
+				</button>
+			</div>
 		{/if}
 	</div>
 
