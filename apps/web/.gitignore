@@ -1,0 +1,50 @@
+# Self-contained so this directory can become its own repository.
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+.DS_Store
+Thumbs.db
+*.log
+
+# Dependencies and caches
+node_modules/
+.pnpm-store/
+.turbo/
+.eslintcache
+*.tsbuildinfo
+coverage/
+
+# SvelteKit and Vite output
+/.svelte-kit/
+/build/
+.output/
+.vercel/
+.netlify/
+.wrangler/
+.dev.vars
+.dev.vars.*
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Paraglide generated runtime
+src/lib/paraglide/
+project.inlang/cache/

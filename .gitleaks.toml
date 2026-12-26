@@ -1,0 +1,21 @@
+# .gitleaks.toml
+# Allow only clearly fake fixtures and generated build output.
+# Do not add a real credential, a live key, or a broad pattern.
+
+title = "Stoa"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "IndexedDB cache name, an empty signing-secret placeholder, and build output."
+regexTarget = "secret"
+regexes = [
+  '''stoa\.explore\.v[0-9]+''',
+  '''HEARTBEAT_SIGNING_SECRET=''',
+]
+paths = [
+  '''(^|/)target/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.svelte-kit/''',
+]

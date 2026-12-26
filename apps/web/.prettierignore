@@ -1,0 +1,15 @@
+# Package Managers
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+
+# Miscellaneous
+/static/
+
+# Generated beside the tracked inlang settings. Prettier does not use nested gitignores.
+project.inlang/.lix
+project.inlang/.meta.json
+project.inlang/README.md
+project.inlang/cache

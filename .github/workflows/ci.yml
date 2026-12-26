@@ -1,0 +1,64 @@
+# .github/workflows/ci.yml
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'
+  TURBO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @stoa/web check
+      - run: pnpm --filter @stoa/web lint
+      - run: pnpm --filter @stoa/web exec vitest run
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: pnpm audit exception is still in date
+        run: |
+          expiry=2027-01-24
+          today=$(date -u +%Y-%m-%d)
+          if [[ "$today" > "$expiry" ]]; then
+            echo "::error title=Audit exception expired::GHSA-fc5q-39xc-vjpf was ignored through $expiry. Upgrade picomatch, then remove it from audit.ignore. See docs/audit-exceptions.md."
+            exit 1
+          fi
+      - name: pnpm audit
+        run: pnpm audit --audit-level moderate
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz" \
+            | tar -xz -C /usr/local/bin gitleaks
+      - name: Scan git history
+        run: gitleaks detect --source . --config .gitleaks.toml --redact --no-banner --exit-code 1
+      - name: Scan the working tree
+        run: gitleaks detect --no-git --source . --config .gitleaks.toml --redact --no-banner --exit-code 1

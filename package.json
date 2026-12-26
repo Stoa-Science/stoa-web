@@ -1,0 +1,25 @@
+{
+	"name": "stoa-web",
+	"private": true,
+	"version": "0.1.0",
+	"license": "AGPL-3.0-or-later",
+	"description": "Stoa web app: the SvelteKit porch served as Cloudflare Workers static assets.",
+	"type": "module",
+	"packageManager": "pnpm@12.30.1",
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"dev": "pnpm --filter @stoa/web dev",
+		"build": "turbo build",
+		"check": "turbo check",
+		"test": "turbo test",
+		"test:unit": "pnpm --filter @stoa/web test:unit",
+		"test:e2e": "pnpm --filter @stoa/web exec playwright test --reporter=json",
+		"lint": "pnpm --filter @stoa/web lint",
+		"format": "pnpm --filter @stoa/web format"
+	},
+	"devDependencies": {
+		"turbo": "^2.6.1"
+	}
+}

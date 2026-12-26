@@ -1,0 +1,146 @@
+<!-- apps/web/src/routes/+layout.svelte -->
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { Shell } from '@stoa/ui';
+	import { QueryClientProvider } from '@tanstack/svelte-query';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { auth } from '#lib/auth.svelte.ts';
+	import { isStaffRole } from '#lib/moderation.ts';
+	import { pwa } from '#lib/pwa.svelte.ts';
+	import { queryClient } from '#lib/query.ts';
+	import * as m from '#lib/paraglide/messages.js';
+	import favicon from '#lib/assets/favicon.svg';
+	import type { LayoutProps } from './$types';
+	import './layout.css';
+
+	let { children }: LayoutProps = $props();
+
+	onMount(() => {
+		void auth.start();
+		return pwa.start();
+	});
+
+	const path = $derived(page.url.pathname);
+	const signedIn = $derived(auth.session != null);
+
+	function current(href: string): boolean {
+		return path === href || path.startsWith(`${href}/`);
+	}
+
+	const items = $derived(
+		signedIn
+			? [
+					{
+						href: resolve('/explore'),
+						label: m.nav_explore(),
+						testId: 'nav-explore',
+						current: current('/explore')
+					},
+					{
+						href: resolve('/pools'),
+						label: m.nav_pools(),
+						testId: 'nav-pools',
+						current: current('/pools')
+					},
+					{
+						href: resolve('/dashboard'),
+						label: m.nav_dashboard(),
+						testId: 'nav-dashboard',
+						current: current('/dashboard')
+					},
+					...(isStaffRole(auth.profile?.role)
+						? [
+								{
+									href: resolve('/moderation'),
+									label: m.nav_moderation(),
+									testId: 'nav-moderation',
+									current: current('/moderation')
+								}
+							]
+						: [])
+				]
+			: [
+					{
+						href: resolve('/explore'),
+						label: m.nav_explore(),
+						testId: 'nav-explore',
+						current: current('/explore')
+					},
+					{
+						href: resolve('/pools'),
+						label: m.nav_pools(),
+						testId: 'nav-pools',
+						current: current('/pools')
+					},
+					{
+						href: resolve('/sign-in'),
+						label: m.nav_sign_in(),
+						testId: 'nav-sign-in',
+						current: current('/sign-in')
+					}
+				]
+	);
+</script>
+
+<svelte:head>
+	<link rel="icon" href={favicon} />
+	<title>{m.document_title()}</title>
+</svelte:head>
+
+<QueryClientProvider client={queryClient}>
+	<Shell
+		brand={m.brand()}
+		navLabel={m.nav_label()}
+		skipLabel={m.skip_link()}
+		{items}
+		homeHref={resolve('/')}
+		privacyHref={resolve('/legal/privacy')}
+		privacyLabel={m.footer_privacy()}
+		termsHref={resolve('/legal/terms')}
+		termsLabel={m.footer_terms()}
+		{signedIn}
+	>
+		{#snippet footerExtra()}
+			{#if pwa.canInstall}
+				<button
+					type="button"
+					class="cursor-pointer underline-offset-4 hover:text-base-content hover:underline"
+					disabled={pwa.installing}
+					data-testid="pwa-install"
+					onclick={() => void pwa.install()}
+				>
+					{m.pwa_install()}
+				</button>
+			{/if}
+		{/snippet}
+		{#if !pwa.online}
+			<p class="mb-6 alert alert-info" role="status" data-testid="pwa-offline">
+				{m.pwa_offline()}
+			</p>
+		{/if}
+		{#if pwa.updateAvailable}
+			<div
+				class="mb-6 alert flex flex-wrap items-center justify-between gap-3"
+				role="status"
+				data-testid="pwa-update"
+			>
+				<span>{m.pwa_update_available()}</span>
+				<button
+					type="button"
+					class="btn btn-primary btn-sm"
+					data-testid="pwa-update-reload"
+					onclick={() => pwa.applyUpdate()}
+				>
+					{m.pwa_update_reload()}
+				</button>
+			</div>
+		{/if}
+		{#if auth.ready && !auth.configured}
+			<p class="mb-6 alert alert-warning" role="status" data-testid="config-missing">
+				{m.config_missing()}
+			</p>
+		{/if}
+		{@render children()}
+	</Shell>
+</QueryClientProvider>

@@ -1,0 +1,60 @@
+{
+	"name": "@stoa/web",
+	"version": "0.0.1",
+	"license": "AGPL-3.0-or-later",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build && node ./scripts/remove-spa-404.mjs",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc --noEmit -p ./src/service-worker/tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"test:e2e": "playwright test --reporter=json",
+		"test": "vitest run",
+		"lint": "prettier --check . && eslint . --max-warnings 0",
+		"format": "prettier --write .",
+		"test:unit": "vitest run",
+		"test:watch": "vitest"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@inlang/paraglide-js": "^2.18.2",
+		"@playwright/test": "^1.60.0",
+		"@sveltejs/adapter-static": "^4.0.0",
+		"@sveltejs/kit": "^3.0.0",
+		"@sveltejs/vite-plugin-svelte": "^7.2.0",
+		"@tailwindcss/typography": "^0.5.19",
+		"@tailwindcss/vite": "^4.3.0",
+		"@types/node": "^26",
+		"eslint": "^10.4.1",
+		"eslint-config-prettier": "^10.1.8",
+		"eslint-plugin-svelte": "^3.19.0",
+		"globals": "^17.6.0",
+		"prettier": "^3.8.3",
+		"prettier-plugin-svelte": "^4.1.0",
+		"prettier-plugin-tailwindcss": "^0.8.0",
+		"svelte": "^5.57.2",
+		"svelte-check": "^4.6.0",
+		"tailwindcss": "^4.3.0",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.60.1",
+		"vite": "^8.3.0",
+		"vitest": "^4.1.8",
+		"wrangler": "4.164.0"
+	},
+	"dependencies": {
+		"@stoa/fiat": "github:Stoa-Science/stoa-shared#v0.1.0&path:/packages/fiat",
+		"@stoa/types": "github:Stoa-Science/stoa-shared#v0.1.0&path:/packages/types",
+		"@stoa/ui": "github:Stoa-Science/stoa-shared#v0.1.0&path:/packages/ui",
+		"@supabase/supabase-js": "^2.119.0",
+		"@tanstack/svelte-query": "^6.4.1",
+		"daisyui": "^5.8.1",
+		"idb-keyval": "^6.2.2"
+	}
+}
