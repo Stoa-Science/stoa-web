@@ -11,6 +11,7 @@
 	import {
 		artifactBasename,
 		listPublishedArtifacts,
+		partitionPublishedArtifacts,
 		requestArtifactDownload
 	} from '#lib/publishing.ts';
 	import { labelRevisions, revisionLabelsByHash } from '#lib/revisions.ts';
@@ -48,9 +49,9 @@
 	}));
 
 	const artifacts = $derived(query.data ?? []);
-	const revisionLabelByHash = $derived(
-		revisionLabelsByHash(labelRevisions(revisionQuery.data ?? []))
-	);
+	const revisions = $derived(revisionQuery.data ?? []);
+	const partitioned = $derived(partitionPublishedArtifacts(artifacts, revisions));
+	const revisionLabelByHash = $derived(revisionLabelsByHash(labelRevisions(revisions)));
 	const showSection = $derived(
 		query.isError || artifacts.length > 0 || (publishingEnabled && !query.isPending)
 	);
@@ -115,73 +116,86 @@
 		{:else if artifacts.length === 0}
 			<p class="mt-2" data-testid="artifacts-empty">{m.artifacts_empty()}</p>
 		{:else}
-			<ul class="mt-3 space-y-3">
-				{#each artifacts as artifact (artifact.id)}
-					<li
-						class="rounded-box border border-base-300 p-4"
-						data-testid="artifact-item"
-						data-artifact-id={artifact.id}
-					>
-						<div class="flex flex-wrap items-start justify-between gap-3">
-							<div class="space-y-1">
-								<p class="font-semibold" data-testid="artifact-name">
-									{artifactBasename(artifact.path)}
-								</p>
-								<div class="flex flex-wrap items-center gap-2 text-sm opacity-80">
-									<span class="badge badge-outline badge-sm">
-										{artifactKindLabel(artifact.kind)}
+			{#snippet artifactCard(artifact: PublishedArtifact, testId: string)}
+				<li
+					class="rounded-box border border-base-300 p-4"
+					data-testid={testId}
+					data-artifact-id={artifact.id}
+				>
+					<div class="flex flex-wrap items-start justify-between gap-3">
+						<div class="space-y-1">
+							<p class="font-semibold" data-testid="artifact-name">
+								{artifactBasename(artifact.path)}
+							</p>
+							<div class="flex flex-wrap items-center gap-2 text-sm opacity-80">
+								<span class="badge badge-outline badge-sm">{artifactKindLabel(artifact.kind)}</span>
+								{#if revisionLabelByHash[artifact.commit_hash]}
+									<span class="badge badge-ghost badge-sm" data-testid="artifact-revision">
+										{revisionLabelByHash[artifact.commit_hash]}
 									</span>
-									{#if revisionLabelByHash[artifact.commit_hash]}
-										<span class="badge badge-ghost badge-sm" data-testid="artifact-revision">
-											{revisionLabelByHash[artifact.commit_hash]}
-										</span>
-									{/if}
-									<span>{formatDatasetSize(artifact.size_bytes)}</span>
-									<span class="badge badge-ghost badge-sm">{licenseLabel(artifact.license)}</span>
-									<span class="badge badge-ghost badge-sm">
-										{languageLabel(artifact.language_code)}
-									</span>
-									<span>{formatMediumDate(artifact.created_at)}</span>
-								</div>
-							</div>
-							<div class="flex flex-wrap items-center gap-2">
-								{#if !isUnavailable(artifact) && !projectHalted && publishingEnabled}
-									<button
-										class="btn btn-outline btn-sm"
-										type="button"
-										disabled={downloadingId === artifact.id}
-										data-testid="artifact-download"
-										onclick={() => void download(artifact)}
-									>
-										{downloadingId === artifact.id
-											? m.artifact_downloading()
-											: m.artifact_download()}
-									</button>
 								{/if}
-								{#if canReport && onreport && !isUnavailable(artifact)}
-									<button
-										class="btn btn-ghost btn-sm"
-										type="button"
-										data-testid="artifact-report"
-										onclick={() => onreport(artifact)}
-									>
-										{m.report_artifact_button()}
-									</button>
-								{/if}
+								<span>{formatDatasetSize(artifact.size_bytes)}</span>
+								<span class="badge badge-ghost badge-sm">{licenseLabel(artifact.license)}</span>
+								<span class="badge badge-ghost badge-sm">
+									{languageLabel(artifact.language_code)}
+								</span>
+								<span>{formatMediumDate(artifact.created_at)}</span>
 							</div>
 						</div>
-						{#if isUnavailable(artifact)}
-							<p
-								class="mt-3 rounded-box bg-base-200 p-3 text-sm"
-								role="status"
-								data-testid="artifact-tombstone"
-							>
-								{tombstoneText(artifact)}
-							</p>
-						{/if}
-					</li>
+						<div class="flex flex-wrap items-center gap-2">
+							{#if !isUnavailable(artifact) && !projectHalted && publishingEnabled}
+								<button
+									class="btn btn-outline btn-sm"
+									type="button"
+									disabled={downloadingId === artifact.id}
+									data-testid="artifact-download"
+									onclick={() => void download(artifact)}
+								>
+									{downloadingId === artifact.id ? m.artifact_downloading() : m.artifact_download()}
+								</button>
+							{/if}
+							{#if canReport && onreport && !isUnavailable(artifact)}
+								<button
+									class="btn btn-ghost btn-sm"
+									type="button"
+									data-testid="artifact-report"
+									onclick={() => onreport(artifact)}
+								>
+									{m.report_artifact_button()}
+								</button>
+							{/if}
+						</div>
+					</div>
+					{#if isUnavailable(artifact)}
+						<p
+							class="mt-3 rounded-box bg-base-200 p-3 text-sm"
+							role="status"
+							data-testid="artifact-tombstone"
+						>
+							{tombstoneText(artifact)}
+						</p>
+					{/if}
+				</li>
+			{/snippet}
+
+			<ul class="mt-3 space-y-3">
+				{#each partitioned.current as artifact (artifact.id)}
+					{@render artifactCard(artifact, 'artifact-item')}
 				{/each}
 			</ul>
+
+			{#if partitioned.earlier.length > 0}
+				<details class="mt-4" data-testid="earlier-artifacts">
+					<summary class="cursor-pointer text-sm font-semibold opacity-80 hover:opacity-100">
+						{m.artifacts_earlier_versions({ count: partitioned.earlier.length })}
+					</summary>
+					<ul class="mt-3 space-y-3">
+						{#each partitioned.earlier as artifact (artifact.id)}
+							{@render artifactCard(artifact, 'earlier-artifact-item')}
+						{/each}
+					</ul>
+				</details>
+			{/if}
 		{/if}
 		{#if downloadError}
 			<p class="mt-3 text-error" role="alert" data-testid="artifact-download-error">

@@ -10,6 +10,7 @@ import {
 	DEFAULT_PUBLISHING_STATUS,
 	artifactBasename,
 	datasetPathForFilename,
+	partitionPublishedArtifacts,
 	publishArtifactFile,
 	readPublishingStatus,
 	sanitizeClientPath,
@@ -132,5 +133,87 @@ describe('publishing network client', () => {
 		});
 		expect(result).toEqual({ status: 'too_large', maxBytes: 1024 });
 		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+});
+
+describe('partitionPublishedArtifacts', () => {
+	const base = {
+		project_id: '22222222-2222-4222-8222-222222222222',
+		license: 'cc-by-4.0' as const,
+		language_code: 'en',
+		declared_mime: 'text/plain',
+		takedown_state: 'live' as const,
+		takedown_notice: null
+	};
+
+	it('shows the latest cumulative revision cleanly, hides identical carried-forward copies from earlier history, and keeps earlier versions and tombstones visible', () => {
+		const rev2 = '2'.repeat(40);
+		const rev3 = '3'.repeat(40);
+		const revisions = [
+			{ commit_hash: rev2, created_at: '2026-12-24T10:00:00Z' },
+			{ commit_hash: rev3, created_at: '2026-12-25T10:00:00Z' }
+		];
+		const artifacts = [
+			{
+				...base,
+				id: 'rev3-ms',
+				commit_hash: rev3,
+				path: 'manuscript/manuscript.md',
+				oid: 'a'.repeat(64),
+				size_bytes: 600,
+				kind: 'manuscript' as const,
+				created_at: '2026-12-25T10:00:00Z'
+			},
+			{
+				...base,
+				id: 'rev3-csv',
+				commit_hash: rev3,
+				path: 'datasets/readings.csv',
+				oid: 'b'.repeat(64),
+				size_bytes: 364,
+				kind: 'dataset' as const,
+				created_at: '2026-12-25T10:00:00Z'
+			},
+			{
+				...base,
+				id: 'rev2-ms',
+				commit_hash: rev2,
+				path: 'manuscript/manuscript.md',
+				oid: '1'.repeat(64),
+				size_bytes: 486,
+				kind: 'manuscript' as const,
+				created_at: '2026-12-24T10:00:00Z'
+			},
+			{
+				...base,
+				id: 'rev2-csv',
+				commit_hash: rev2,
+				path: 'datasets/readings.csv',
+				oid: 'b'.repeat(64),
+				size_bytes: 364,
+				kind: 'dataset' as const,
+				created_at: '2026-12-24T10:00:00Z'
+			},
+			{
+				...base,
+				id: 'rev2-tombstone',
+				commit_hash: rev2,
+				path: 'supplements/redacted.pdf',
+				oid: 'c'.repeat(64),
+				size_bytes: 256,
+				kind: 'supplement' as const,
+				takedown_state: 'taken_down' as const,
+				takedown_notice: 'Removed after review.',
+				created_at: '2026-12-24T10:00:00Z'
+			}
+		];
+
+		const partitioned = partitionPublishedArtifacts(artifacts, revisions);
+		expect(partitioned.current.map((item) => item.id)).toEqual([
+			'rev3-ms',
+			'rev3-csv',
+			'rev2-tombstone'
+		]);
+		expect(partitioned.earlier.map((item) => item.id)).toEqual(['rev2-ms']);
 	});
 });

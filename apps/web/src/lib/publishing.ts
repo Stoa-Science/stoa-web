@@ -31,7 +31,12 @@ export const DEFAULT_PUBLISHING_STATUS: PublishingStatus = {
 export type UploadStage = 'hashing' | 'preparing' | 'uploading' | 'verifying';
 
 export type PublishArtifactResult =
-	| { status: 'published'; artifact: PublishedArtifact; commitHash: string }
+	| {
+			status: 'published';
+			artifact: PublishedArtifact;
+			commitHash: string;
+			carriedForwardCount: number;
+	  }
 	| { status: 'empty_file' }
 	| { status: 'too_large'; maxBytes: number }
 	| { status: 'quota_exceeded' }
@@ -170,6 +175,82 @@ export function datasetPathForFilename(
 		.replace(/[.-]+$/, '');
 	const safeName = cleaned.length > 0 ? truncateFilename(cleaned, MAX_FILENAME_LENGTH) : 'file.bin';
 	return `${folder}/${safeName}`;
+}
+
+const ARTIFACT_KIND_ORDER: Record<ArtifactKind, number> = {
+	manuscript: 0,
+	dataset: 1,
+	supplement: 2
+};
+
+function sortArtifactsDeterministically(items: PublishedArtifact[]): PublishedArtifact[] {
+	return [...items].sort((left, right) => {
+		const byKind = ARTIFACT_KIND_ORDER[left.kind] - ARTIFACT_KIND_ORDER[right.kind];
+		if (byKind !== 0) return byKind;
+		const byPath = left.path.localeCompare(right.path);
+		if (byPath !== 0) return byPath;
+		return right.created_at.localeCompare(left.created_at);
+	});
+}
+
+function isModeratedArtifact(artifact: PublishedArtifact): boolean {
+	return artifact.takedown_state === 'taken_down' || artifact.takedown_state === 'under_review';
+}
+
+/**
+ * Partition cumulative published artifacts into the latest revision's manifest
+ * (plus any moderated tombstones from earlier revisions) and genuinely distinct
+ * earlier file versions, eliminating identical carried-forward duplicates from
+ * the primary list while keeping all historical versions accessible.
+ */
+export function partitionPublishedArtifacts(
+	artifacts: readonly PublishedArtifact[],
+	revisions: readonly { commit_hash: string; created_at: string }[] = []
+): { current: PublishedArtifact[]; earlier: PublishedArtifact[] } {
+	if (artifacts.length === 0) return { current: [], earlier: [] };
+
+	const commitsWithArtifacts = new Set(artifacts.map((artifact) => artifact.commit_hash));
+	let latestCommitHash: string | null = null;
+	if (revisions.length > 0) {
+		const ordered = [...revisions].sort((a, b) => a.created_at.localeCompare(b.created_at));
+		for (let idx = ordered.length - 1; idx >= 0; idx -= 1) {
+			if (commitsWithArtifacts.has(ordered[idx].commit_hash)) {
+				latestCommitHash = ordered[idx].commit_hash;
+				break;
+			}
+		}
+	}
+	if (!latestCommitHash) {
+		const newest = [...artifacts].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+		latestCommitHash = newest?.commit_hash ?? null;
+	}
+
+	const currentRows: PublishedArtifact[] = [];
+	const currentKeys = new Set<string>();
+	for (const artifact of artifacts) {
+		if (artifact.commit_hash === latestCommitHash) {
+			currentRows.push(artifact);
+			currentKeys.add(`${artifact.path}\0${artifact.oid}`);
+		}
+	}
+
+	const earlierRows: PublishedArtifact[] = [];
+	for (const artifact of artifacts) {
+		if (artifact.commit_hash === latestCommitHash) continue;
+		const key = `${artifact.path}\0${artifact.oid}`;
+		if (isModeratedArtifact(artifact) && !currentKeys.has(key)) {
+			currentRows.push(artifact);
+			currentKeys.add(key);
+			continue;
+		}
+		if (currentKeys.has(key)) continue;
+		earlierRows.push(artifact);
+	}
+
+	return {
+		current: sortArtifactsDeterministically(currentRows),
+		earlier: earlierRows.sort((a, b) => b.created_at.localeCompare(a.created_at))
+	};
 }
 
 /** Extract display filename from an artifact path. */
@@ -327,6 +408,7 @@ export async function publishArtifactFile(
 			error?: string;
 			artifact?: PublishedArtifact;
 			commit_hash?: string;
+			carried_forward_count?: number;
 		} | null;
 
 		if (
@@ -344,7 +426,13 @@ export async function publishArtifactFile(
 				...finalizeBody.artifact,
 				size_bytes: Number(finalizeBody.artifact.size_bytes)
 			},
-			commitHash: finalizeBody.commit_hash
+			commitHash: finalizeBody.commit_hash,
+			carriedForwardCount:
+				typeof finalizeBody.carried_forward_count === 'number' &&
+				Number.isSafeInteger(finalizeBody.carried_forward_count) &&
+				finalizeBody.carried_forward_count >= 0
+					? finalizeBody.carried_forward_count
+					: 0
 		};
 	} catch (error) {
 		console.error(error);
