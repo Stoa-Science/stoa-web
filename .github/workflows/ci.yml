@@ -28,13 +28,14 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - name: Configure git auth for private stoa-shared
+      - name: Configure git auth for stoa-shared
         env:
           STOA_SHARED_READ_TOKEN: ${{ secrets.STOA_SHARED_READ_TOKEN }}
         run: |
           if [ -z "$STOA_SHARED_READ_TOKEN" ]; then
-            echo "::error title=Missing STOA_SHARED_READ_TOKEN::Set the repository secret STOA_SHARED_READ_TOKEN (fine-grained token with Contents: read on Stoa-Science/stoa-shared) so pnpm can fetch the private stoa-shared git dependency."
-            exit 1
+            # stoa-shared is public, so anonymous fetches work when no token is configured.
+            echo "STOA_SHARED_READ_TOKEN is not set; fetching stoa-shared anonymously."
+            exit 0
           fi
           BASE="https://x-access-token:${STOA_SHARED_READ_TOKEN}@github.com/Stoa-Science/stoa-shared"
           git config --global --add "url.${BASE}.insteadOf" "https://github.com/Stoa-Science/stoa-shared"
@@ -42,7 +43,7 @@ jobs:
           git config --global --add "url.${BASE}.insteadOf" "git@github.com:Stoa-Science/stoa-shared"
       - name: Install
         run: pnpm install --frozen-lockfile
-      - name: Clean up private stoa-shared git auth
+      - name: Clean up stoa-shared git auth
         if: always()
         env:
           STOA_SHARED_READ_TOKEN: ${{ secrets.STOA_SHARED_READ_TOKEN }}
@@ -65,13 +66,14 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - name: Configure git auth for private stoa-shared
+      - name: Configure git auth for stoa-shared
         env:
           STOA_SHARED_READ_TOKEN: ${{ secrets.STOA_SHARED_READ_TOKEN }}
         run: |
           if [ -z "$STOA_SHARED_READ_TOKEN" ]; then
-            echo "::error title=Missing STOA_SHARED_READ_TOKEN::Set the repository secret STOA_SHARED_READ_TOKEN (fine-grained token with Contents: read on Stoa-Science/stoa-shared) so pnpm can fetch the private stoa-shared git dependency."
-            exit 1
+            # stoa-shared is public, so anonymous fetches work when no token is configured.
+            echo "STOA_SHARED_READ_TOKEN is not set; fetching stoa-shared anonymously."
+            exit 0
           fi
           BASE="https://x-access-token:${STOA_SHARED_READ_TOKEN}@github.com/Stoa-Science/stoa-shared"
           git config --global --add "url.${BASE}.insteadOf" "https://github.com/Stoa-Science/stoa-shared"
@@ -79,7 +81,7 @@ jobs:
           git config --global --add "url.${BASE}.insteadOf" "git@github.com:Stoa-Science/stoa-shared"
       - name: Install
         run: pnpm install --frozen-lockfile
-      - name: Clean up private stoa-shared git auth
+      - name: Clean up stoa-shared git auth
         if: always()
         env:
           STOA_SHARED_READ_TOKEN: ${{ secrets.STOA_SHARED_READ_TOKEN }}
