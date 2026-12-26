@@ -18,7 +18,9 @@
 	import { fieldsOf, nodeBySlug, subfieldsOf, taxonomyLabel, taxonomyLine } from '#lib/taxonomy.ts';
 	import { auth } from '#lib/auth.svelte.ts';
 	import * as m from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 
+	const activeLocale = $derived(getLocale());
 	const listedStatuses = ['active', 'paused', 'open_foundation', 'completed'] as const;
 
 	let debouncedQuery = $state('');
@@ -182,7 +184,7 @@
 				>
 					<option value="">{m.explore_language_any()}</option>
 					{#each LANGUAGE_OPTIONS as option (option.code)}
-						<option value={option.code}>{option.label}</option>
+						<option value={option.code}>{languageLabel(option.code, activeLocale)}</option>
 					{/each}
 				</select>
 			</label>
@@ -209,7 +211,7 @@
 						statusLabel={statusLabel(project.status)}
 						ownerName={project.owner?.full_name ?? ''}
 						licenseLabel={project.license ? licenseLabel(project.license) : undefined}
-						languageLabel={languageLabel(project.language_code)}
+						languageLabel={languageLabel(project.language_code, activeLocale)}
 						lineageLabel={project.forked_from_project_id ? m.project_derivative_badge() : undefined}
 					/>
 				</li>
@@ -236,7 +238,7 @@
 						statusLabel={statusLabel(project.status)}
 						ownerName={project.owner?.full_name ?? ''}
 						licenseLabel={project.license ? licenseLabel(project.license) : undefined}
-						languageLabel={languageLabel(project.language_code)}
+						languageLabel={languageLabel(project.language_code, activeLocale)}
 						lineageLabel={project.forked_from_project_id ? m.project_derivative_badge() : undefined}
 					/>
 				</li>

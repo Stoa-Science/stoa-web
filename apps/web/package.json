@@ -49,9 +49,9 @@
 		"wrangler": "4.164.0"
 	},
 	"dependencies": {
-		"@stoa/fiat": "github:Stoa-Science/stoa-shared#v0.1.1&path:/packages/fiat",
-		"@stoa/types": "github:Stoa-Science/stoa-shared#v0.1.1&path:/packages/types",
-		"@stoa/ui": "github:Stoa-Science/stoa-shared#v0.1.1&path:/packages/ui",
+		"@stoa/fiat": "github:Stoa-Science/stoa-shared#v0.1.2&path:/packages/fiat",
+		"@stoa/types": "github:Stoa-Science/stoa-shared#v0.1.2&path:/packages/types",
+		"@stoa/ui": "github:Stoa-Science/stoa-shared#v0.1.2&path:/packages/ui",
 		"@supabase/supabase-js": "^2.119.0",
 		"@tanstack/svelte-query": "^6.4.1",
 		"daisyui": "^5.8.1",

@@ -16,6 +16,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import WorkspaceCoAuthors from './WorkspaceCoAuthors.svelte';
 	import WorkspacePublishing from './WorkspacePublishing.svelte';
+	import WorkspaceTranslations from './WorkspaceTranslations.svelte';
 
 	interface Props {
 		project: ProjectWithOwner;
@@ -225,6 +226,13 @@
 		status={publishingStatusQuery.data}
 	/>
 {/if}
+
+<WorkspaceTranslations
+	projectId={project.id}
+	sourceLanguage={effectiveLanguage}
+	sourceSummary={plain}
+	projectHalted={project.status === 'halted'}
+/>
 
 <WorkspaceCoAuthors
 	projectId={project.id}

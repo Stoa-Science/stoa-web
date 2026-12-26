@@ -32,7 +32,13 @@
 		listTaxonomy,
 		listTranches
 	} from '#lib/projects.ts';
+	import {
+		computeSummarySha256,
+		listProjectSummaryTranslations,
+		selectDisplayedSummary
+	} from '#lib/translations.ts';
 	import * as m from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 	import ContributorList from './ContributorList.svelte';
 	import DonateForm from './DonateForm.svelte';
 	import ForkModal from './ForkModal.svelte';
@@ -100,6 +106,81 @@
 			projectQuery.data.status !== 'draft',
 		queryFn: () => listDerivativeProjects(id)
 	}));
+	const translationsQuery = createQuery(() => ({
+		queryKey: ['projects', id, 'summary-translations'],
+		enabled: auth.configured && id.length > 0 && projectQuery.data != null,
+		queryFn: () => listProjectSummaryTranslations(id)
+	}));
+	const activeLocale = $derived(getLocale());
+	let showOriginalSummary = $state(false);
+	let summarySha256 = $state<string | null>(null);
+
+	$effect(() => {
+		void id;
+		showOriginalSummary = false;
+	});
+
+	$effect(() => {
+		const rawSummary = projectQuery.data?.plain_english_summary ?? '';
+		let cancelled = false;
+		void computeSummarySha256(rawSummary).then((hash) => {
+			if (!cancelled) summarySha256 = hash;
+		});
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	const displayedSummary = $derived.by(() => {
+		const project = projectQuery.data;
+		if (!project) return null;
+		return selectDisplayedSummary({
+			summary: project.plain_english_summary,
+			sourceLanguage: project.language_code,
+			sourceSha256: summarySha256,
+			activeLocale,
+			translations: translationsQuery.data ?? [],
+			showOriginal: showOriginalSummary
+		});
+	});
+
+	const summaryBadgeLabel = $derived.by(() => {
+		if (!displayedSummary?.showingTranslation || !displayedSummary.translation) return null;
+		return displayedSummary.translation.is_machine_translated
+			? m.summary_machine_badge()
+			: m.summary_translated_badge();
+	});
+
+	const summaryDisclosure = $derived.by(() => {
+		if (!displayedSummary?.showingTranslation || !displayedSummary.translation) return null;
+		const sourceLanguage = languageLabel(displayedSummary.sourceLanguage, activeLocale);
+		if (!displayedSummary.translation.is_machine_translated) {
+			return m.summary_human_disclosure({ sourceLanguage });
+		}
+		if (displayedSummary.translation.provider_label) {
+			return m.summary_machine_disclosure_provider({
+				sourceLanguage,
+				provider: displayedSummary.translation.provider_label
+			});
+		}
+		return m.summary_machine_disclosure({ sourceLanguage });
+	});
+
+	const summaryStaleNote = $derived(
+		displayedSummary?.showingTranslation && displayedSummary.isStale ? m.summary_stale_note() : null
+	);
+
+	const summaryToggleLabel = $derived.by(() => {
+		if (!displayedSummary?.translation) return null;
+		if (displayedSummary.showingTranslation) {
+			return m.summary_show_original({
+				language: languageLabel(displayedSummary.sourceLanguage, activeLocale)
+			});
+		}
+		return m.summary_show_translation({
+			language: languageLabel(displayedSummary.translation.target_language, activeLocale)
+		});
+	});
 	const fieldSlug = $derived.by(() => {
 		const project = projectQuery.data;
 		if (!project) return null;
@@ -172,7 +253,7 @@
 					</span>
 				{/if}
 				<span class="badge badge-ghost" data-testid="project-language-badge">
-					{languageLabel(project.language_code)}
+					{languageLabel(project.language_code, activeLocale)}
 				</span>
 				<StatusBadge status={project.status} label={statusLabel(project.status)} />
 			</div>
@@ -266,8 +347,15 @@
 		<div class="mt-8">
 			<PlainSummary
 				heading={m.project_plain_heading()}
-				body={project.plain_english_summary}
+				body={displayedSummary?.text ?? project.plain_english_summary}
 				empty={m.plain_empty()}
+				badgeLabel={summaryBadgeLabel}
+				disclosure={summaryDisclosure}
+				staleNote={summaryStaleNote}
+				toggleLabel={summaryToggleLabel}
+				ontoggle={displayedSummary?.translation
+					? () => (showOriginalSummary = !showOriginalSummary)
+					: undefined}
 			/>
 		</div>
 
