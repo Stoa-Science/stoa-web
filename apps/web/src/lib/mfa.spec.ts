@@ -4,6 +4,9 @@ import {
 	decodeJwtPayload,
 	isProtectedRoute,
 	sessionRequiresMfa,
+	MAX_TOTP_FACTORS,
+	nextTotpFriendlyName,
+	validateDesktopRedirect,
 	validatePasswordStrength
 } from '#lib/mfa.ts';
 
@@ -222,5 +225,50 @@ describe('sessionRequiresMfa with GoTrue object-shaped amr claims', () => {
 			app_metadata: { provider: 'custom:orcid', providers: ['email', 'custom:orcid'] }
 		});
 		expect(sessionRequiresMfa({ access_token: token })).toBe(false);
+	});
+});
+
+describe('nextTotpFriendlyName', () => {
+	it('labels the first factor Primary Authenticator', () => {
+		expect(nextTotpFriendlyName([])).toBe('Primary Authenticator');
+	});
+
+	it('labels the second factor Backup Authenticator and numbers further backups', () => {
+		expect(nextTotpFriendlyName([{ friendly_name: 'Primary Authenticator' }])).toBe(
+			'Backup Authenticator'
+		);
+		expect(
+			nextTotpFriendlyName([
+				{ friendly_name: 'Primary Authenticator' },
+				{ friendly_name: 'Backup Authenticator' }
+			])
+		).toBe('Backup Authenticator 2');
+		expect(MAX_TOTP_FACTORS).toBe(5);
+	});
+});
+
+describe('validateDesktopRedirect', () => {
+	const validState = 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6';
+
+	it('accepts valid 127.0.0.1 loopback callback URLs and state', () => {
+		expect(validateDesktopRedirect('http://127.0.0.1:43210/auth/callback', validState)).toEqual({
+			redirectUrl: 'http://127.0.0.1:43210/auth/callback',
+			state: validState
+		});
+	});
+
+	it('rejects non-loopback hosts, bad ports, extra query/hash, or short state', () => {
+		expect(validateDesktopRedirect('https://evil.example/auth/callback', validState)).toBeNull();
+		expect(validateDesktopRedirect('http://localhost:43210/auth/callback', validState)).toBeNull();
+		expect(validateDesktopRedirect('http://127.0.0.1:80/auth/callback', validState)).toBeNull();
+		expect(validateDesktopRedirect('http://127.0.0.1:43210/other', validState)).toBeNull();
+		expect(
+			validateDesktopRedirect('http://127.0.0.1:43210/auth/callback?x=1', validState)
+		).toBeNull();
+		expect(
+			validateDesktopRedirect('http://127.0.0.1:43210/auth/callback#frag', validState)
+		).toBeNull();
+		expect(validateDesktopRedirect('http://127.0.0.1:43210/auth/callback', 'short')).toBeNull();
+		expect(validateDesktopRedirect(null, validState)).toBeNull();
 	});
 });

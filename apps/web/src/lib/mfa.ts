@@ -193,3 +193,74 @@ export function validatePasswordStrength(password: string): PasswordStrength {
 		hasSymbol
 	};
 }
+
+/** Maximum number of TOTP authenticator factors allowed per account. */
+export const MAX_TOTP_FACTORS = 5;
+
+/** Minimal shape of an existing TOTP factor used for friendly naming. */
+export interface TotpFactorLike {
+	friendly_name?: string | null;
+}
+
+/** Validated parameters for the desktop browser-assisted sign-in handoff. */
+export interface DesktopRedirectParams {
+	redirectUrl: string;
+	state: string;
+}
+
+const DESKTOP_STATE_RE = /^[A-Za-z0-9_-]{16,128}$/;
+
+/**
+ * Pick the next clear label for a TOTP authenticator factor.
+ * The first factor is labeled Primary Authenticator; additional factors are
+ * labeled Backup Authenticator (numbered when needed to avoid duplicates).
+ */
+export function nextTotpFriendlyName(existing: ReadonlyArray<TotpFactorLike>): string {
+	if (existing.length === 0) return 'Primary Authenticator';
+	const taken = new Set(
+		existing
+			.map((factor) => (factor.friendly_name ?? '').trim().toLowerCase())
+			.filter((name) => name.length > 0)
+	);
+	if (!taken.has('backup authenticator')) return 'Backup Authenticator';
+	for (let index = 2; index <= MAX_TOTP_FACTORS + 5; index += 1) {
+		const candidate = `Backup Authenticator ${index}`;
+		if (!taken.has(candidate.toLowerCase())) return candidate;
+	}
+	return 'Backup Authenticator';
+}
+
+/**
+ * Strictly validate the loopback callback URL and CSRF state passed by the
+ * Stoa desktop app to /auth/desktop. Only http://127.0.0.1:<port>/auth/callback
+ * with an unprivileged port (1024..65535) and no query/hash/credentials is accepted.
+ */
+export function validateDesktopRedirect(
+	redirect: string | null,
+	state: string | null
+): DesktopRedirectParams | null {
+	if (!redirect || !state) return null;
+	const trimmedState = state.trim();
+	if (!DESKTOP_STATE_RE.test(trimmedState)) return null;
+
+	let parsed: URL;
+	try {
+		parsed = new URL(redirect.trim());
+	} catch {
+		return null;
+	}
+
+	if (parsed.protocol !== 'http:') return null;
+	if (parsed.hostname !== '127.0.0.1') return null;
+	if (parsed.pathname !== '/auth/callback') return null;
+	if (parsed.username || parsed.password) return null;
+	if (parsed.search || parsed.hash) return null;
+
+	const port = Number(parsed.port);
+	if (!Number.isInteger(port) || port < 1024 || port > 65535) return null;
+
+	return {
+		redirectUrl: `http://127.0.0.1:${port}/auth/callback`,
+		state: trimmedState
+	};
+}
