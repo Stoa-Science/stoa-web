@@ -1,5 +1,7 @@
 # Supabase Database Schema & ORCID Authentication
 
+SQL migrations, local Supabase config (`supabase/config.toml`), pgTAP RLS suites, and Deno Edge Functions live in `Stoa-Science/stoa-supabase`.
+
 ## 1. Authentication Strategy (Supabase Auth)
 - **Primary Researcher Provider:** Configure **ORCID** using Supabase **Custom OAuth/OIDC Providers** (`provider: 'custom:orcid'`, issuer `https://orcid.org`, PKCE enabled, `email_optional: true` so researchers without a public ORCID email can sign in). Do **not** use Supabase Third-Party Auth, so that `auth.users` generates standard UUIDs compatible with `auth.uid()` foreign keys. Linking ORCID is the only path that promotes a donor to researcher. `sync_my_orcid` and the identity trigger both require `provider = 'custom:orcid'`.
 - **Secondary / Donor Providers:** Enable GitHub, Google, Microsoft, and Magic Link Email via standard Supabase Auth for donors and community reviewers. Microsoft uses the built-in provider `azure`. It is a convenience login, the same as GitHub and Google, and it does not promote a researcher.
@@ -14,14 +16,14 @@ Register the app in Microsoft Entra ID before enabling `[auth.external.azure]`. 
 - Redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
 - Create a client secret. Put the application (client) ID in `SUPABASE_AUTH_EXTERNAL_AZURE_CLIENT_ID` and the secret value in `SUPABASE_AUTH_EXTERNAL_AZURE_SECRET`.
 - Delegated Microsoft Graph API permissions: `openid`, `email`, `profile`, and `User.Read`.
-- Tenant URL in `supabase/config.toml` and hosted Auth settings: `https://login.microsoftonline.com/common` (without `/v2.0`, because Supabase Auth appends `/oauth2/v2.0/authorize` and `/oauth2/v2.0/token`). Keep `skip_nonce_check` false.
+- Tenant URL in `stoa-supabase/supabase/config.toml` and hosted Auth settings: `https://login.microsoftonline.com/common` (without `/v2.0`, because Supabase Auth appends `/oauth2/v2.0/authorize` and `/oauth2/v2.0/token`). Keep `skip_nonce_check` false.
 - The sign-in call uses `signInWithOAuth({ provider: 'azure', options: { scopes: 'openid email profile', redirectTo } })`. `redirectTo` is the same `/auth/callback` URL the other providers use. PKCE stays on.
 
 Microsoft emails are not always verified. If Auth links two accounts because the email matches, an unverified Microsoft address can take over an existing account. On the Entra app, add the optional ID token claims `email` and `xms_edov` (email domain owner verified), as described in the [Supabase Azure guide](https://supabase.com/docs/guides/auth/social-login/auth-azure). In the app manifest, set `optionalClaims.idToken` to include both claims (`essential` false) and `optionalClaims.accessToken` to include `xms_edov`. Supabase Auth reads `xms_edov` to decide whether that email is safe to use for identity linking. The ID token claims are the ones that stop the takeover. Note that Entra ID accounts whose directory `mail` attribute is empty (such as mailbox-less tenant admin accounts) omit the `email` claim from the ID token and are rejected unless `email_optional` is enabled.
 
 ### Google OAuth app registration
 
-Register a Google OAuth 2.0 Web application client in Google Cloud Console (Google Auth Platform) before enabling `[auth.external.google]`. Leave that block `enabled = false` in `supabase/config.toml` for local dev and do not commit credentials.
+Register a Google OAuth 2.0 Web application client in Google Cloud Console (Google Auth Platform) before enabling `[auth.external.google]`. Leave that block `enabled = false` in `stoa-supabase/supabase/config.toml` for local dev and do not commit credentials.
 
 - Audience: **External**, published to **Production** with only non-sensitive scopes (`openid`, `email`, `profile`). Skip uploading an app logo until brand verification is desired so personal and institutional Google accounts can sign in immediately without review.
 - Authorized domains: Google requires top private domains (eTLD+1), so list `<project-ref>.supabase.co` and the app host's private domain (for example `<subdomain>.workers.dev` or `stoa.science`), not bare public suffixes (`supabase.co` or `workers.dev`).

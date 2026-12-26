@@ -1,32 +1,45 @@
 # Technical Architecture, Rust VCS Engine & Tauri Editor
 
-## 1. Workspace Layout
+## 1. Repository Layout
+Stoa is split across five open-source repositories under `Stoa-Science`, typically checked out side by side locally:
+
 ```text
-stoa/
-├── AGENTS.md
-├── docs/
-├── apps/
-│   ├── web/                 # SvelteKit SPA (Cloudflare Workers static assets)
-│   └── desktop/             # Tauri v2 desktop client + local workspace editor
-├── crates/
-│   ├── stoa-vcs-engine/     # Pure-Rust Git (gix) + Git LFS client/server engine
-│   └── stoa-parser/         # Rust parser for Markdown, Quarto (.Rmd), & JATS XML
-├── contracts/               # Foundry project for Base L2 USDC Escrow
-├── packages/
-│   ├── ui/                  # Shared Svelte + TailwindCSS + DaisyUI + Iconify components
-│   └── types/               # Shared TS interfaces generated from Supabase & Rust
+stoa-web/                    # SvelteKit porch SPA + product/architecture docs
+├── apps/web/                # Cloudflare Workers static assets + installable PWA
+└── docs/                    # Architecture, auth, escrow, and SDLC specifications
+
+stoa-desktop/                # Tauri v2 desktop client + Rust workspace
+├── apps/desktop/            # Desktop Svelte UI and Tauri shell
+└── crates/
+    ├── stoa-vcs-engine/     # Pure-Rust Git (gix) + Git LFS client/server engine
+    └── stoa-parser/         # Rust parser for Markdown, Quarto (.Rmd), & JATS XML
+
+stoa-shared/                 # Shared TypeScript packages (pinned via git tags)
+└── packages/
+    ├── ui/                  # Shared Svelte + TailwindCSS + DaisyUI + Iconify components
+    ├── types/               # Shared TS interfaces matching Supabase & Rust
+    ├── fiat/                # Split math, onramp, paymaster, and Stripe helpers
+    └── porch-bridge/        # Signing, OSF, and activity mail helpers
+
+stoa-supabase/               # PostgreSQL schema, RLS tests, and Edge Functions
+├── scripts/                 # Local pgTAP and OAuth registration scripts
 └── supabase/
     ├── migrations/
-    └── functions/
+    ├── functions/
+    └── tests/
+
+stoa-contracts/              # Foundry project for Base L2 USDC Escrow
+├── contracts/               # Solidity sources, tests, and testnet deploy scripts
+└── scripts/                 # Local anvil exit-gate scripts
 ```
 
 ## 2. Hidden Git + Git LFS Storage Pipeline
-- **VCS Core (`crates/stoa-vcs-engine`):** Uses pure-Rust `gix` (`gitoxide`) to initialize repos, compute diffs, sign commits, and walk revision trees natively without external CLI or Python dependencies.
+- **VCS Core (`stoa-desktop/crates/stoa-vcs-engine`):** Uses pure-Rust `gix` (`gitoxide`) to initialize repos, compute diffs, sign commits, and walk revision trees natively without external CLI or Python dependencies.
 - **Native Git LFS Protocol:** Large binary assets (genomic data, microscopy, model weights) are tracked automatically via `.gitattributes` rules managed by the Rust engine. `stoa-vcs-engine` implements the standard Git LFS Batch API (`POST /objects/batch`) and content-addressable SHA-256 object storage directly on the Stoa Git backend, streaming disk-backed workspace datasets (`LfsStore::put_file`, `publish_revision_entries`) in 64 KiB chunks so multi-gigabyte files never buffer in RAM, ensuring 100% compatibility with standard `git lfs` tooling while abstracting it away for desktop/web users.
-- **Web & Desktop Parity:** `packages/ui` houses the split-screen scientific manuscript editor (Markdown/Quarto + live preview + dataset attachment drawer) and `SharedAuthStore`. In `apps/desktop`, Tauri v2 invokes `stoa-vcs-engine` over IPC commands (`init_workspace`, `save_snapshot`, `publish_revision`, `sync_lfs_objects`, `publish_remote_artifacts`), authenticates researchers via RFC 8252 system-browser OAuth backed by a one-shot Rust `127.0.0.1:<port>/auth/callback` listener (`start_oauth_loopback_cmd`, `open_external_url_cmd`), surfaces inline license/language selection for unlocked drafts, displays recent revisions without exposing raw Git hashes, and links directly to the web porch (`PUBLIC_PORCH_URL`).
+- **Web & Desktop Parity:** `@stoa/ui` (`stoa-shared/packages/ui`) houses the split-screen scientific manuscript editor (Markdown/Quarto + live preview + dataset attachment drawer) and `SharedAuthStore`. In `stoa-desktop/apps/desktop`, Tauri v2 invokes `stoa-vcs-engine` over IPC commands (`init_workspace`, `save_snapshot`, `publish_revision`, `sync_lfs_objects`, `publish_remote_artifacts`), authenticates researchers via RFC 8252 system-browser OAuth backed by a one-shot Rust `127.0.0.1:<port>/auth/callback` listener (`start_oauth_loopback_cmd`, `open_external_url_cmd`), surfaces inline license/language selection for unlocked drafts, displays recent revisions without exposing raw Git hashes, and links directly to the web porch (`PUBLIC_PORCH_URL`).
 
 ### S3-Compatible Object Publishing Pipeline (Cloudflare R2 First, Backblaze B2 Ready)
-- **Provider-Agnostic SigV4 Adapter (`supabase/functions/_shared/s3.ts`):** Pure Web Crypto AWS Signature Version 4 signing with path-style addressing (`STOA_OBJECT_STORE_FORCE_PATH_STYLE=true` by default) and zero AWS SDK bundle weight. Staging starts on **Cloudflare R2** (`region=auto`, zero egress) while staying config-portable to **Backblaze B2 + Cloudflare Bandwidth Alliance** (using `storage_profile` on `public.object_blobs` and a future HMAC-checking Worker proxy for downloads without moving keys).
+- **Provider-Agnostic SigV4 Adapter (`stoa-supabase/supabase/functions/_shared/s3.ts`):** Pure Web Crypto AWS Signature Version 4 signing with path-style addressing (`STOA_OBJECT_STORE_FORCE_PATH_STYLE=true` by default) and zero AWS SDK bundle weight. Deployments start on **Cloudflare R2** (`region=auto`, zero egress) while staying config-portable to **Backblaze B2 + Cloudflare Bandwidth Alliance** (using `storage_profile` on `public.object_blobs` and a future HMAC-checking Worker proxy for downloads without moving keys).
 - **Content-Addressed Keys:** Objects are stored strictly at `blobs/sha256/<oid[0..2]>/<oid[2..4]>/<oid>`. Original paths and filenames live only in Postgres (`public.published_artifacts.path`) and are delivered solely through RFC 5987 `response-content-disposition=attachment` overrides.
 - **Direct Upload & Verification (`publishing-status`, `upload-intent`, `upload-finalize`, `artifact-url`):**
   - `publishing-status` is a public quiet-when-unset capability probe returning upload limits and staging switches (`enabled`, `moderation_enabled`) with zero bucket names, endpoints, or credentials.
